@@ -1,0 +1,23 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+http://:8765 {
+	bind 192.168.0.200
+
+	@kokusho {
+		host 192.168.0.200
+		method GET HEAD
+		path / /assets/* /cmaps/* /wasm/* /book.svg /grain.svg /waves.svg /landscape.webp /api/volumes /api/volumes/* /api/search
+	}
+	handle @kokusho {
+		reverse_proxy 127.0.0.1:8765 {
+			header_up Host 127.0.0.1:8765
+		}
+	}
+	handle {
+		respond 403
+	}
+}

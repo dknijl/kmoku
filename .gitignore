@@ -1,0 +1,8 @@
+.tools/
+node_modules/
+dist/
+.DS_Store
+/kokusho
+/pdf/*.pdf
+
+/web/public/assets/nijl/
