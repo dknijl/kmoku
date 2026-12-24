@@ -23,7 +23,10 @@ func (a api) page(w http.ResponseWriter, r *http.Request) {
 	a.query(w, r, `
  select json_build_object('volume',p.volume,'page',p.pdf_page,'label',p.printed_page_label,
  'text',coalesce(p.embedded_search,''),
- 'ocr',coalesce((select json_agg(json_build_object('lineId',line_id,'band',band,'text',raw_text) order by band,ordinal)
+ 'ocr',coalesce((select json_agg(json_build_object(
+   'lineId',line_id,'band',band,'text',raw_text,
+   'box',json_build_array(x0::real/raster_width,y0::real/raster_height,x1::real/raster_width,y1::real/raster_height)
+ ) order by band,ordinal)
  from kokusho.ocr_search where page_id=p.id),'[]'),
  'entries',coalesce((select json_agg(x) from (select `+entryFields+`
  from kokusho.image_checked_active_entries e where e.first_page_id=p.id order by e.printed_ordinal,e.id) x),'[]'))

@@ -63,7 +63,6 @@
   $effect(() => {
     if (!valid) return
     retry
-    data = undefined
     error = ''
     const abort = new AbortController()
     get<Page>('volumes/' + volume + '/pages/' + page, abort.signal)
@@ -146,7 +145,7 @@
       </div>
     </div>
     <div class="panes">
-      <Scan {page} {volume} {zoom} />
+      <Scan {page} {volume} {zoom} ocr={data?.page === page ? data.ocr : []} />
       <aside>
         <div class="tabs">
           {#each tabs as name, i}<button aria-pressed={tab === i} onclick={() => (tab = i)}>
@@ -156,7 +155,7 @@
         {#if error}<p role="alert" class="notice">
             {error} <button onclick={() => retry++}>再試行</button>
           </p>
-        {:else if data}
+        {:else if data?.page === page}
           {#key tab}
             <div class="copy" bind:this={copy}>
               {#if data.label}<small>本誌 {data.label}頁</small>{/if}

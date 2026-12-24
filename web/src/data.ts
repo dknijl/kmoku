@@ -41,10 +41,17 @@ export type Hit = Place &
     band?: number
   }
 export type Results = { items: Hit[]; total: number }
+export type OcrLine = {
+  lineId: number
+  band: number
+  text: string
+  // Fractions of the original page, measured from its top left.
+  box?: [left: number, top: number, right: number, bottom: number]
+}
 export type Page = Place & {
   label: string | null
   text: string
-  ocr: { lineId: number; band: number; text: string }[]
+  ocr: OcrLine[]
   entries: Entry[]
 }
 

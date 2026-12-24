@@ -134,11 +134,20 @@ func TestKokushoDB(t *testing.T) {
 	var page struct {
 		Page    int
 		Entries []item
-		OCR     []json.RawMessage
+		OCR     []struct {
+			LineID int
+			Box    [4]float64
+		}
 	}
 	get("/api/volumes/1/pages/100", &page)
 	if page.Page != 100 || len(page.OCR) == 0 || len(page.Entries) == 0 || page.Entries[0].Title != "姉小路仮名つかひ" {
 		t.Fatal("page 100")
+	}
+	for _, line := range page.OCR {
+		b := line.Box
+		if line.LineID <= 0 || b[0] < 0 || b[1] < 0 || b[2] > 1 || b[3] > 1 || b[0] >= b[2] || b[1] >= b[3] {
+			t.Fatalf("invalid OCR line coordinates: %+v", line)
+		}
 	}
 	if r := request(handler, "/api/volumes/1/pages/750"); r.Code != 404 {
 		t.Fatal(r.Code)

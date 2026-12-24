@@ -585,6 +585,7 @@ aside {
   height: 76vh;
 }
 .scan {
+  position: relative;
   background: #e5e1d8;
   overflow: auto;
   padding: 16px;
