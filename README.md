@@ -49,6 +49,19 @@ Certbot の案内に従い、完了後に [https://kokusho.example.com/](https:/
 
 nginx の設定ファイルは `/etc/nginx/sites-available/kokusho.example.com`、転送先は `127.0.0.1:8888` です。
 
+### インストール済みの Ubuntu サーバーを更新する
+
+付属のインストーラーで構築した環境では、サービスは `/opt/kokusho/current/web/dist` を配信します。作業ディレクトリで `npm run build` を実行しただけでは公開先は更新されません。
+
+リポジトリ直下で、初回に指定したドメイン名を使って次を実行します。既に HTTPS を設定している場合は証明書の再取得は不要です。
+
+```sh
+git pull --ff-only
+./install-ubuntu.sh kokusho.example.com
+```
+
+インストーラーは `npm ci` とビルドを実行し、新しいリリースに切り替えてサービスを再起動します。トップページでは富士山が右手に見え、下へスクロールすると愛宕山の上空から山上へ視点が移ります。
+
 ## ライセンス
 
 ### ソースコード

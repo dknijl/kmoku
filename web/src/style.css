@@ -152,7 +152,7 @@ nav button,
 }
 .hero {
   height: clamp(338px, 27vw, 450px);
-  background: #f7ecd4 url(/landscape.webp) center 32% / cover no-repeat;
+  background: var(--wash), #f7ecd4 url(./landscape/fuji-air.webp) 87% 56% / cover no-repeat;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -660,9 +660,6 @@ dialog::backdrop {
   .volume small {
     font-size: 13px;
   }
-  .hero {
-    background-size: 100% 100%;
-  }
 }
 @media (max-width: 900px) {
   .bar nav {
@@ -680,7 +677,6 @@ dialog::backdrop {
     gap: 28px;
   }
   .hero {
-    background-size: 100% 100%;
     height: 310px;
   }
   .search {
@@ -730,8 +726,6 @@ dialog::backdrop {
   }
   .hero {
     height: 275px;
-    background-size: 100% 100%;
-    background-image: linear-gradient(#fff6de25, #fff5dd50), url(/landscape.webp);
   }
   .hero h1 {
     font-size: clamp(30px, 7.5vw, 42px);
@@ -835,15 +829,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 475px) {
-  .hero {
-    height: clamp(210px, 56vw, 250px);
-    background-size:
-      100% 100%,
-      139% 100%;
-    background-position:
-      center,
-      65% center;
-  }
   .hero h1 {
     letter-spacing: 0.08em;
   }
@@ -873,7 +858,7 @@ dialog::backdrop {
   }
 }
 
-/* Hold the catalogue only after its final row and credits have scrolled into view. */
+/* The painting opens in place from the first scroll. */
 .catalog {
   display: flex;
   flex-direction: column;
@@ -884,28 +869,35 @@ dialog::backdrop {
   top: 0;
   flex: none;
   overflow: clip;
+  --wash: radial-gradient(ellipse 42% 60% at 50% 84%, #fff3dff5, #fff3df99 45%, transparent 88%);
   --fade: 1;
   --lift: 0px;
 }
 .landing .hero {
   position: relative;
 }
-.enter-world {
+.hero-links {
+  position: absolute;
+  bottom: clamp(8px, 1.1vw, 20px);
+  display: flex;
+  align-items: center;
+}
+.hero-links button {
   display: flex;
   align-items: center;
   gap: 7px;
   letter-spacing: .1em;
   font: 500 13px var(--serif);
-  position: absolute;
-  bottom: clamp(8px, 1.1vw, 20px);
   padding: 6px 12px;
   text-shadow: 0 0 5px #fff9ed;
 }
+.hero-links .browse-volumes {display: none}
+.has-overflow .browse-volumes {display: flex; border-right: 1px solid #84643d55}
 .enter-world svg {
   color: var(--red);
 }
 .journey-space {
-  height: 356svh;
+  height: 288svh;
   flex: none;
   pointer-events: none;
 }
@@ -915,8 +907,11 @@ dialog::backdrop {
   opacity: var(--fade);
   transform: translateY(var(--lift));
 }
-.unfold .hero .enter-world {
+.unfold .hero .hero-links {
   position: absolute;
+}
+.unfold header {
+  transform: translateY(var(--header-shift));
 }
 .unfold :is(header,footer,.shelf) {
   opacity: var(--fade);
@@ -928,8 +923,14 @@ dialog::backdrop {
   pointer-events: none;
 }
 @media(max-width:720px) {
-  .landing .hero {height:284px; padding-bottom:25px}
-  .enter-world {font-size:12px; bottom:9px}
+  .landing .hero {
+    height: 284px;
+    padding-bottom: 25px;
+    background-position: center, 87% 79%;
+    background-size: auto, auto 145%;
+  }
+  .hero-links {bottom:9px}
+  .hero-links button {font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {
   .journey-space {height:75svh}

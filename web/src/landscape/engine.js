@@ -262,7 +262,7 @@ export async function createWorld(canvas,art,data){
    const stroke=Math.max(1.,renderer.getPixelRatio()*.79)
    step.set(stroke/canvas.width,stroke/canvas.height)
  }
- function render(yaw,pitch,zoom){
+ function render(yaw,pitch,zoom,lift=0,shiftX=0,shiftY=0){
    if(canvas.clientWidth!==width || canvas.clientHeight!==height)resize()
    const a=yaw*rad, b=pitch*rad
    const W=width,H=height
@@ -271,9 +271,12 @@ export async function createWorld(canvas,art,data){
    // Cross the summit between two outlooks, keeping the eye at 27.8 m.
    const t=clamp((.82-Math.cos(a))/1.64,0,1)
    const crossing=t*t*(3-2*t)
-   camera.position.set(-10*(1-crossing)-8*Math.sin(Math.PI*crossing),32-38*crossing,8)
+   camera.position.set(-10*(1-crossing)-8*Math.sin(Math.PI*crossing),32-38*crossing,8+lift)
    camera.lookAt(camera.position.clone().add(new T.Vector3(Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b))))
    camera.projectionMatrix.makePerspective(-W*.5/focal*near,W*.5/focal*near,H*.5/focal*near,-H*.5/focal*near,near,5700)
+   // Offset the optical centre to match the responsive crop of the opening frame.
+   camera.projectionMatrix.elements[8]=-2*shiftX/W
+   camera.projectionMatrix.elements[9]=2*shiftY/H
    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
    renderer.setRenderTarget(target)
    renderer.render(scene,camera)

@@ -19,6 +19,7 @@
   import Journey from './landscape/Journey.svelte'
   let page = $state<HTMLDivElement>()
   let space = $state<HTMLDivElement>()
+  let tour = $state<Journey>()
   let help: HTMLDialogElement
   let volumes = $state(get<Volume[]>('volumes'))
   const catalog = view === 'search' && !['full', 'ocr'].includes(scope)
@@ -52,7 +53,10 @@
     <div class="hero">
       <h1>国書総目録<small>データベース</small><span aria-hidden="true">補訂版</span></h1>
       <Search home />
-      <button class="enter-world">富士と江戸をめぐる <ChevronDown size={15} /></button>
+      <div class="hero-links">
+        <button class="browse-volumes" onclick={() => tour?.browseVolumes()}>巻から探す</button>
+        <button class="enter-world" onclick={() => tour?.startTour()}>富士と江戸をめぐる <ChevronDown size={15} /></button>
+      </div>
     </div>
   {/if}
   {#await volumes}<p class="notice" role="status">巻情報を読み込んでいます…</p>
@@ -104,7 +108,7 @@
 </footer>
 </div>
 {#if view === 'home' && page && space}
-  <Journey {page} {space} />
+  <Journey {page} {space} bind:this={tour} />
 {/if}
 </div>
 {#if view === 'home'}

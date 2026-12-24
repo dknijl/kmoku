@@ -16,6 +16,35 @@ export const fujiYaw = -19.7096727
 export const peakView: Pose = [fujiYaw, .84, 6.2]
 export const precinct: Pose = [90, 5, .94]
 
+// fuji-air.webp is a 2560 × 1280 render of this exact camera. Follow the
+// CSS cover crop with an off-axis projection until the live scene takes over.
+const aerial: Pose = [-24.07610005, -1.2, 7]
+const altitude = 165
+export const handoff = .012
+export function opening(p: number, width: number, height: number, heroY: number, heroH: number) {
+  const reveal = 1 - (1 - clamp(p / .19)) ** 2
+  const top = heroY * (1 - reveal)
+  const bottom = Math.max(0, height - heroY - heroH) * (1 - reveal)
+  const aperture = height - top - bottom
+  const mobile = width <= 720
+  const minWidth = mobile ? heroH * 2.9 : width
+  const w = Math.max(minWidth, 2 * aperture)
+  const x = (width - w) * .87
+  const y = top + (aperture - w / 2) * (mobile ? .79 : .56)
+  const t = ease(.025, .245, p)
+  const lift = altitude * (1 - t)
+  const shiftY = (y + w / 4 - height / 2) * (1 - t)
+  const pose = between(aerial, journey(0, width / height, false), t)
+  // Follow the changing elevation of the summit on the outer ridge (r=3770).
+  pose[1] += (t - t ** 3) * Math.atan(altitude / 3770) * 180 / Math.PI
+  const framing = Math.min(w, Math.max(minWidth, 2 * (heroH + .25 * (height - heroH))))
+  const cameraWidth = Math.max(width, height * 1.28)
+  pose[2] += (framing / cameraWidth - 1) * aerial[2] * (1 - t)
+  // Keep the summit at 87% of the opening as the field of view widens.
+  const shiftX = (.87 - .5) * (width - cameraWidth * pose[2] / aerial[2]) * (1 - t)
+  return {top, bottom, w, x, y, pose, lift, shiftX, shiftY}
+}
+
 export function journey(p: number, aspect: number, reduced: boolean): Pose {
   const portrait = aspect < 1
   const west: Pose = [fujiYaw, -1.38, portrait ? 2.85 : 2.15]
@@ -34,7 +63,9 @@ export function journey(p: number, aspect: number, reduced: boolean): Pose {
   return [yaw, west[1] + (edo[1] - west[1]) * turn + court * 8, zoom]
 }
 
-export async function loadWorld(canvas: HTMLCanvasElement, art: HTMLImageElement, signal: AbortSignal) {
+export async function loadWorld(canvas: HTMLCanvasElement, signal: AbortSignal) {
+  const art = new Image()
+  art.src = '/landscape.webp'
   const [{ createWorld }, data] = await Promise.all([
     import('./engine.js'),
     fetch(sceneUrl, { signal }).then(r => {
