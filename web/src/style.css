@@ -858,7 +858,7 @@ dialog::backdrop {
   }
 }
 
-/* The painting opens in place from the first scroll. */
+/* Let the catalogue and licence reach the viewport before pinning the scene. */
 .catalog {
   display: flex;
   flex-direction: column;
@@ -891,8 +891,7 @@ dialog::backdrop {
   padding: 6px 12px;
   text-shadow: 0 0 5px #fff9ed;
 }
-.hero-links .browse-volumes {display: none}
-.has-overflow .browse-volumes {display: flex; border-right: 1px solid #84643d55}
+.landing footer {padding-bottom: 62px}
 .enter-world svg {
   color: var(--red);
 }

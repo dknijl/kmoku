@@ -54,7 +54,6 @@
       <h1>国書総目録<small>データベース</small><span aria-hidden="true">補訂版</span></h1>
       <Search home />
       <div class="hero-links">
-        <button class="browse-volumes" onclick={() => tour?.browseVolumes()}>巻から探す</button>
         <button class="enter-world" onclick={() => tour?.startTour()}>富士と江戸をめぐる <ChevronDown size={15} /></button>
       </div>
     </div>
@@ -112,7 +111,7 @@
 {/if}
 </div>
 {#if view === 'home'}
-  <div class="journey-space" bind:this={space} aria-hidden="true"></div>
+  <div class="journey-space" bind:this={space} hidden aria-hidden="true"></div>
 {/if}
 <dialog bind:this={help} aria-labelledby="help-title">
   <div class="section-title">
