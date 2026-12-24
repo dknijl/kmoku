@@ -69,7 +69,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 go build -trimpath -o "$work/kokusho" .
 npm --prefix web ci --include=dev
-npm --prefix web run build
+KOKUSHO_BUILD_ONLY=1 npm --prefix web run build
 [[ -s web/dist/index.html ]] || fail '画面のビルドに失敗しました。'
 [[ -z $(find web/dist -type l -print -quit) ]] || fail 'web/dist 内にシンボリックリンクがあります。'
 

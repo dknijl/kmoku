@@ -49,18 +49,18 @@ Certbot の案内に従い、完了後に [https://kokusho.example.com/](https:/
 
 nginx の設定ファイルは `/etc/nginx/sites-available/kokusho.example.com`、転送先は `127.0.0.1:8888` です。
 
-### インストール済みの Ubuntu サーバーを更新する
+### 画面を更新する
 
-付属のインストーラーで構築した環境では、サービスは `/opt/kokusho/current/web/dist` を配信します。作業ディレクトリで `npm run build` を実行しただけでは公開先は更新されません。
-
-リポジトリ直下で、初回に指定したドメイン名を使って次を実行します。既に HTTPS を設定している場合は証明書の再取得は不要です。
+最新のコードを取得したら、リポジトリ直下から次を実行します。
 
 ```sh
-git pull --ff-only
-./install-ubuntu.sh kokusho.example.com
+cd web
+npm ci && npm run build
 ```
 
-インストーラーは `npm ci` とビルドを実行し、新しいリリースに切り替えてサービスを再起動します。トップページでは富士山が右手に見え、下へスクロールすると愛宕山の上空から山上へ視点が移ります。
+付属のインストーラーで構築した Ubuntu 26.04 では、ビルド成功後に `/opt/kokusho/current/web/dist` を自動で入れ替えます。公開先への書き込みに必要な場合は sudo のパスワードを求められます。「画面を公開しました」と表示されたらブラウザを再読み込みしてください。サービスの再起動は不要です。
+
+サービスを入れていない開発環境では `web/dist` だけを作成します。サーバー上で公開せずに確認するには `KOKUSHO_BUILD_ONLY=1 npm run build` を使います。Go 本体も更新する場合はリポジトリ直下で `./install-ubuntu.sh kokusho.example.com` を初回のドメイン名で実行します。
 
 ## ライセンス
 

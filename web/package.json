@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "bash publish.sh",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
