@@ -100,9 +100,9 @@
     <div class="tools">
       <button
         class="icon-button"
-        aria-label="前のページ"
-        disabled={page <= 1}
-        onclick={() => go(page - 1)}
+        aria-label="次のページ"
+        disabled={page >= max}
+        onclick={() => go(page + 1)}
       >
         <ChevronLeft />
       </button>
@@ -118,9 +118,9 @@
       </form>
       <button
         class="icon-button"
-        aria-label="次のページ"
-        disabled={page >= max}
-        onclick={() => go(page + 1)}
+        aria-label="前のページ"
+        disabled={page <= 1}
+        onclick={() => go(page - 1)}
       >
         <ChevronRight />
       </button>
