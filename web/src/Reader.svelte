@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowLeft, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from '@lucide/svelte'
-  import { get, params, returnLink, ranges, scope, errorMessage, type Page, type Volume } from './data'
+  import { get, params, returnLink, ranges, errorMessage, type Page, type Volume } from './data'
   import Bookmark from './Bookmark.svelte'
   import { available, pageWorks, mentioned, checkedLink, type Work } from './nijl'
   import WorkLink from './WorkLink.svelte'
@@ -13,8 +13,8 @@
   let page = $state(initial)
   let jump = $state(initial)
   let zoom = $state(100)
-  const tabs = ['PDF本文', 'OCR行', '著作']
-  let tab = $state(params.has('entry') || params.has('wid') ? 2 : scope === 'ocr' ? 1 : 0)
+  const tabs = ['PDF埋め込み文字', 'NDL-OCR認識結果', '著作']
+  let tab = $state(params.has('entry') || params.has('wid') ? 2 : 1)
   let retry = $state(0)
   let valid = $derived(Number.isInteger(page) && page >= 1 && page <= max)
   let copy = $state<HTMLDivElement>()
@@ -181,7 +181,7 @@
                       <WorkLink {work} showTitle />
                     {/each}
                   </div>
-                {:else}このページのOCR行は未登録です。{/each}
+                {:else}このページのNDL-OCR認識結果は未登録です。{/each}
               {:else}
                 {#each data.entries as e}
                   <article

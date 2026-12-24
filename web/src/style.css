@@ -600,12 +600,19 @@ aside {
 }
 .tabs {
   display: flex;
+  container-type: inline-size;
   border-bottom: 1px solid var(--line);
 }
 .tabs button {
-  flex: 1;
+  flex: auto;
   padding: 12px 6px;
   font-size: 14px;
+}
+@container (max-width: 320px) {
+  .tabs button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
 }
 .copy {
   padding: 18px 22px;
