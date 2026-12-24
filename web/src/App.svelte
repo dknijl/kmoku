@@ -6,6 +6,7 @@
     CircleHelp,
     X,
     ChevronRight,
+    ChevronDown,
   } from '@lucide/svelte'
   import { get, view, scope, readerLink, errorMessage, type Volume } from './data'
   import { saved } from './bookmarks.svelte'
@@ -15,11 +16,16 @@
   import Shelf from './Shelf.svelte'
   import Results from './Results.svelte'
   import Reader from './Reader.svelte'
+  import Journey from './landscape/Journey.svelte'
+  let page = $state<HTMLDivElement>()
+  let space = $state<HTMLDivElement>()
   let help: HTMLDialogElement
   let volumes = $state(get<Volume[]>('volumes'))
   const catalog = view === 'search' && !['full', 'ocr'].includes(scope)
 </script>
 
+<div class={{landing: view === 'home'}} bind:this={page}>
+<div class="catalog">
 <header>
   <div class="wrap bar">
     <a class="brand" href="/">
@@ -46,6 +52,7 @@
     <div class="hero">
       <h1>国書総目録<small>データベース</small><span aria-hidden="true">補訂版</span></h1>
       <Search home />
+      <button class="enter-world">富士と江戸をめぐる <ChevronDown size={15} /></button>
     </div>
   {/if}
   {#await volumes}<p class="notice" role="status">巻情報を読み込んでいます…</p>
@@ -95,6 +102,14 @@
     </a>
   </div>
 </footer>
+</div>
+{#if view === 'home' && page && space}
+  <Journey {page} {space} />
+{/if}
+</div>
+{#if view === 'home'}
+  <div class="journey-space" bind:this={space} aria-hidden="true"></div>
+{/if}
 <dialog bind:this={help} aria-labelledby="help-title">
   <div class="section-title">
     <h2 id="help-title">使い方</h2>

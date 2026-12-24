@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>富士と江戸｜三百六十度の眺め</title>
+<!-- Astrally World v2 · WORLD_HASH
+THREE_LICENSE -->
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183854;--red:#b04430;--line:#25455d4d;--paper:#f6eddc;color:var(--ink);font:15px 'Yu Mincho',YuMincho,'Hiragino Mincho ProN',serif}
+body{height:100dvh;margin:0;overflow:hidden;display:flex;flex-direction:column;background:var(--paper)}
+header,footer,nav,.group,button{display:flex;align-items:center}
+header,footer{padding:0 3vw;flex-shrink:0;justify-content:space-between}
+header{height:clamp(64px,10vh,100px);border-bottom:1px solid var(--line)}
+.brand{gap:15px}
+.seal{background:#b9462e;color:#fff4df;width:33px;height:36px;display:grid;place-items:center;outline:1px solid #b9462e;outline-offset:2px;border-radius:2px;transform:rotate(-3deg)}
+h1{font-size:clamp(21px,2.1vw,32px);letter-spacing:.16em;font-weight:600;margin:0;line-height:1.25}
+small,#angle,.note{font:11px system-ui,sans-serif;letter-spacing:.14em}
+small{display:block;letter-spacing:.24em;font-size:10px;margin-top:3px}
+button{background:none;color:inherit;font:inherit;letter-spacing:.08em;justify-content:center;cursor:pointer;border:0;padding:0 13px;gap:8px;height:40px;white-space:nowrap;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--red)}
+button:hover,button[aria-pressed=true]{color:var(--red)}
+svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.45}
+.seal svg{width:27px;height:27px}
+main{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#fceacb}
+canvas,main img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+canvas{cursor:grab;outline:none}canvas:active{cursor:grabbing}
+main img{pointer-events:none;background:#fceacb}
+#state{position:absolute;inset:45% 0 auto;text-align:center;letter-spacing:.2em}
+footer{border-top:1px solid var(--line);height:clamp(82px,12vh,116px);gap:12px}
+nav{gap:clamp(2px,1.15vw,22px)}
+nav button{position:relative;padding:0 6px;font-size:16px;letter-spacing:.13em}
+nav [aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:6px;right:7px;height:2px;background:currentColor}
+#angle{font-variant-numeric:tabular-nums;font-size:14px;min-width:56px}
+#needle{transform-origin:50% 50%;fill:var(--red);stroke:none}
+#compass{width:40px;height:40px;margin-right:11px}
+.divider{height:19px;width:1px;background:var(--line);margin:0 7px}
+.note{text-align:center;opacity:.75;font-size:12px}
+.right button{padding:0 10px}
+[hidden]{display:none!important}
+.clean header,.clean footer{display:none}
+.clean main{position:fixed;inset:0}
+#restore{display:none;position:absolute;right:16px;top:16px;background:#fff5deaa;border-radius:50%;width:40px;padding:0;opacity:.2}
+.clean #restore{display:flex}#restore:hover{opacity:1}
+@media(max-width:1080px){.note{display:none}}
+@media(max-width:820px){
+ header{height:70px;padding:0 17px}.brand{gap:11px}small{font-size:8px}h1{font-size:20px}
+ .seal{width:26px;height:30px}.seal svg{width:23px}
+ button span,.divider{display:none}.right button{padding:0 7px}
+ footer{height:116px;flex-wrap:wrap;padding:6px 14px 9px;gap:0}
+ nav{width:100%;order:-1;justify-content:space-around;border-bottom:1px solid var(--line);padding-bottom:5px}
+ nav button{font-size:clamp(11px,3.28vw,14px);padding:0 2px;letter-spacing:.035em}
+ #compass{width:31px;height:31px}#angle{font-size:12px}
+}
+@media(max-height:490px){header{height:49px}footer{height:55px;flex-wrap:nowrap}small,.bearing{display:none}nav{width:auto;border:none;padding:0}nav button{font-size:13px}}
+#evidence {position:absolute;right:18px;bottom:17px;background:#fff9e9ee;border-radius:22px;border:1px solid #193b5655; font-size:13px}
+.clean #evidence{display:none}
+ATAGO_STYLES
+</style>
+<body>
+<header>
+ <div class="group brand"><div class="seal"><svg viewBox="0 0 30 30"><path d="M2 21Q10 15 13 8h5q3 7 10 13M10 14l3 1 2-3 2 3 3-1M5 23h20"/><circle cx="6" cy="9" r="2.7" fill="currentColor" stroke="none"/></svg></div>
+ <div><h1>富士と江戸</h1><small>ASTRALLY &nbsp; / &nbsp; 360° WORLD</small></div></div>
+ <div class="note">ドラッグで見回す　・　ホイールで拡大縮小</div>
+ <div class="group right">
+ <button id="spin" title="自動で一周（スペース）" aria-label="自動で一周" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 18c5-.5 8-2.5 8-5.5S17.5 7 12 7 2 9.5 2 12.5c0 2 2 4 7 5M6 14l3 3.5-4 2"/></svg><span>一周する</span></button>
+ <button id="original" title="原画を表示（O）" aria-label="原画" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1"/><circle cx="15.8" cy="9" r="2"/><path d="m3 17 6-7 7 8 3-3 2 2"/></svg><span>原画</span></button>
+ <div class="divider"></div><button id="hide" title="操作部を隠す（H）" aria-label="操作部を隠す"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+</header>
+<main><canvas tabindex="0" aria-label="富士と江戸の立体風景。矢印キーで回転、数字の1から6で移動"></canvas>
+<img id="art" hidden alt="元の富士山と松の風景画" src="data:image/webp;base64,SOURCE_ART">
+<div id="state">風景を読み込み中…</div>
+<button id="restore" title="操作部を戻す（H）" aria-label="操作部を戻す"><svg viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></svg></button>
+<button id="evidence">史料と復元範囲</button>
+</main>
+<dialog class="atago" id="sources" aria-labelledby="atago-title">
+<form method="dialog"><button aria-label="閉じる">×</button></form>
+ATAGO_NOTES
+</dialog>
+<footer>
+ <div class="group bearing"><svg id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" stroke-width=".8"/><path d="M2 20h3m30 0h3M20 2v3m0 30v3"/><g id="needle"><path d="M20 6l4 15-4-1-4 1z"/><path d="M20 34l4-13-4 1-4-1z" fill="#183854"/></g></svg><output id="angle">000°</output></div>
+ <nav aria-label="眺めを選ぶ"><button>西南西</button><button>富士</button><button>牧野家</button><button>東望</button><button>片桐家</button><button>境内</button></nav>
+ <div class="group right">
+ <button id="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ <button id="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+ <div class="divider"></div>
+ <button id="reset" title="初期位置（R）" aria-label="初期位置"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.4 6M4 4v7h7"/></svg></button></div>
+</footer>
+<script id="payload" type="application/octet-stream">BUILT_SCENE</script>
+<script>VIEW_SCRIPT</script>
+</body></html>
