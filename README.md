@@ -1,5 +1,8 @@
 # 国書総目録データベース
 
+https://github.com/dknijl/kokusho-mokuroku-ocr で取り込んだOCRデータを検索可能にするサービス
+
+### 利用技術
 backend: Go\
 frontend: Svelte\
 db: PostgreSQL
