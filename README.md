@@ -7,6 +7,34 @@ backend: Go\
 frontend: Svelte\
 db: PostgreSQL
 
+## ホームディレクトリでの運用
+
+### 初回の設定
+
+Ubuntu 26.04、Node.js 22.13 以降の 22 系または 24 以上、npm を想定しています。リポジトリを置いたディレクトリからログインユーザーで実行します。配信中は `web/dist` を削除したり、リポジトリを移動したりしないでください。
+
+```sh
+cd web
+bash setup-service.sh
+```
+
+スクリプトは初回の `npm ci` とビルドを行い、環境に応じて次のいずれかを設定します。
+
+- **既存の公開サーバー**　付属のインストーラーによる `kokusho.service` があれば、既存の URL、nginx、Go、DB 設定を維持します。初回のみ sudo で systemd の設定を追加し、サービスを再起動します。[BindReadOnlyPaths](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#BindPaths=) で `web/dist` だけをサービスから読み取り専用で参照します。以後は `/opt` に画面をコピーする必要はありません。
+- **ユーザーサービス**　既存のサービスがなければ、Go 1.25 以降で `web/.local/kokusho` を作成し、`systemctl --user` で `kmoku.service` を登録します。sudo は不要です。既存のサービスがある環境でも `bash setup-service.sh --user` で明示的に選択できます。標準の接続先は [http://127.0.0.1:8765/](http://127.0.0.1:8765/) です。
+
+ユーザーサービスでは、ログインユーザーに読み取り権限のある PostgreSQL の `kokusho` データベースを使います。標準のソケットは `/var/run/postgresql`、ポートは 5432 です。別の接続先を使う場合は実行前に `web/kokusho.env` に `DATABASE_URL` または `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER` を指定してください。原本 PDF はリポジトリ直下の `pdf/` から読み込みます。未取得の場合はリポジトリ直下で `bash deploy/download-pdfs.sh` を実行します。設定変更後は `systemctl --user restart kmoku`、ログの確認には `journalctl --user -u kmoku` を使います。
+
+### 画面の更新
+
+最新のコードを取得後、`web` ディレクトリで実行します。
+
+```sh
+npm ci && npm run build
+```
+
+両構成とも更新に sudo やサービスの再起動は不要です。ビルドに成功すると、静的ファイルを配置してから `web/dist/index.html` を差し替えます。ブラウザを再読み込みすると新しい画面が表示されます。
+
 ## Ubuntu Server 26.04 へのインストール
 
 ### PostgreSQL と PGroonga
@@ -48,19 +76,6 @@ SQL
 Certbot の案内に従い、完了後に [https://kokusho.example.com/](https://kokusho.example.com/) を開きます。証明書は `certbot.timer` で自動更新されます。HTTP のみで使う場合は `--letsencrypt` を省きます。
 
 nginx の設定ファイルは `/etc/nginx/sites-available/kokusho.example.com`、転送先は `127.0.0.1:8888` です。
-
-### 画面を更新する
-
-最新のコードを取得したら、リポジトリ直下から次を実行します。
-
-```sh
-cd web
-npm ci && npm run build
-```
-
-付属のインストーラーで構築した Ubuntu 26.04 では、ビルド成功後に `/opt/kokusho/current/web/dist` を自動で入れ替えます。公開先への書き込みに必要な場合は sudo のパスワードを求められます。「画面を公開しました」と表示されたらブラウザを再読み込みしてください。サービスの再起動は不要です。
-
-サービスを入れていない開発環境では `web/dist` だけを作成します。サーバー上で公開せずに確認するには `KOKUSHO_BUILD_ONLY=1 npm run build` を使います。Go 本体も更新する場合はリポジトリ直下で `./install-ubuntu.sh kokusho.example.com` を初回のドメイン名で実行します。
 
 ## ライセンス
 

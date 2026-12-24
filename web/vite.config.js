@@ -13,9 +13,9 @@ export default defineConfig({
     {
       name: 'pdf-assets',
       apply: 'build',
-      writeBundle() {
+      writeBundle({ dir: output }) {
         for (const dir of ['wasm', 'cmaps'])
-          cpSync('node_modules/pdfjs-dist/' + dir, 'dist/' + dir, { recursive: true })
+          cpSync('node_modules/pdfjs-dist/' + dir, output + '/' + dir, { recursive: true })
       },
     },
   ],

@@ -26,6 +26,7 @@ cd "$(dirname "$0")"
 
 base=/opt/kokusho
 unit=/etc/systemd/system/kokusho.service
+web_config=$unit.d/web.conf
 site=/etc/nginx/sites-available/$domain
 enabled=/etc/nginx/sites-enabled/$domain
 legacy_site=/etc/nginx/sites-available/kokusho
@@ -69,7 +70,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 go build -trimpath -o "$work/kokusho" .
 npm --prefix web ci --include=dev
-KOKUSHO_BUILD_ONLY=1 npm --prefix web run build
+npm --prefix web run build
+bash web/setup-service.sh --print > "$work/web.conf"
+if [[ -e $web_config ]]; then sudo cp "$web_config" "$work/previous-web.conf"; fi
 [[ -s web/dist/index.html ]] || fail '画面のビルドに失敗しました。'
 [[ -z $(find web/dist -type l -print -quit) ]] || fail 'web/dist 内にシンボリックリンクがあります。'
 
@@ -90,6 +93,7 @@ switched=false
 linked=false
 moved=false
 unlinked=false
+web_changed=false
 rollback() {
     set +e
     if [[ -f $work/before-certbot ]]; then
@@ -102,6 +106,14 @@ rollback() {
     if $unlinked; then sudo ln -s "$legacy_site" "$legacy_enabled"; fi
     if $linked || $moved || [[ -f $work/before-certbot ]]; then
         sudo nginx -t && sudo systemctl reload nginx
+    fi
+    if $web_changed; then
+        if [[ -f $work/previous-web.conf ]]; then
+            sudo install -m 0644 "$work/previous-web.conf" "$web_config"
+        else
+            sudo unlink "$web_config"
+        fi
+        sudo systemctl daemon-reload
     fi
     if $switched; then
         if [[ -n $previous ]]; then
@@ -119,9 +131,7 @@ rollback() {
 trap rollback EXIT
 
 sudo install -m 0755 "$work/kokusho" "$release/kokusho"
-sudo install -d -m 0755 "$release/web" "$release/pdf"
-sudo cp -R web/dist "$release/web/"
-sudo chmod -R a+rX "$release/web"
+sudo install -d -m 0755 "$release/web/dist" "$release/pdf"
 for file in pdf/kokusho{1..9}.pdf; do
     if [[ -n $previous ]] && sudo cmp -s "$file" "$previous/$file"; then
         sudo ln "$previous/$file" "$release/$file"
@@ -130,6 +140,8 @@ for file in pdf/kokusho{1..9}.pdf; do
     fi
 done
 sudo chmod 0755 "$release"
+sudo install -D -m 0644 "$work/web.conf" "$web_config"
+web_changed=true
 sudo systemctl daemon-reload
 sudo ln -sfnT "$release" "$base/current"
 switched=true
